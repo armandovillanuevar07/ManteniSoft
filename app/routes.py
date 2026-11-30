@@ -9,8 +9,6 @@ main = Blueprint('main', __name__)
 
 @main.route('/')
 def inicio():
-    from datetime import date
-
     total_equipos = Equipo.query.count()
 
     total_mantenimientos = Mantenimiento.query.count()
