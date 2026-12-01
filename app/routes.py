@@ -15,6 +15,10 @@ def obtener_equipos_ordenados():
     """Obtiene los equipos ordenados por código."""
     return Equipo.query.order_by(Equipo.codigo).all()
 
+def convertir_fecha(fecha):
+    """Convierte una fecha en formato YYYY-MM-DD a date."""
+    return datetime.strptime(fecha, '%Y-%m-%d').date()
+
 @main.route('/')
 def inicio():
     total_equipos = Equipo.query.count()
@@ -58,7 +62,7 @@ def equipos():
             return redirect(url_for('main.equipos'))
 
         try:
-            fecha_convertida = datetime.strptime(fecha, '%Y-%m-%d').date()
+            fecha_convertida = convertir_fecha(fecha)
         except ValueError:
             flash('La fecha ingresada no es válida.', 'error')
             return redirect(url_for('main.equipos'))
@@ -107,9 +111,7 @@ def mantenimientos():
             return redirect(url_for('main.mantenimientos'))
 
         try:
-            fecha_convertida = datetime.strptime(
-                fecha, '%Y-%m-%d'
-            ).date()
+            fecha_convertida = convertir_fecha(fecha)
         except ValueError:
             flash('La fecha ingresada no es válida.', 'error')
             return redirect(url_for('main.mantenimientos'))
