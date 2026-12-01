@@ -2,7 +2,13 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from datetime import datetime, date
 from sqlalchemy.exc import IntegrityError
-from app.models import db, Equipo, Mantenimiento
+from app.models import (
+    db,
+    Equipo,
+    Mantenimiento,
+    ESTADO_PENDIENTE,
+    ESTADO_COMPLETADO
+)
 
 main = Blueprint('main', __name__)
 def obtener_equipos_ordenados():
@@ -16,15 +22,15 @@ def inicio():
     total_mantenimientos = Mantenimiento.query.count()
 
     pendientes = Mantenimiento.query.filter_by(
-        estado='Pendiente'
+        estado=ESTADO_PENDIENTE
     ).count()
 
     completados = Mantenimiento.query.filter_by(
-        estado='Completado'
+        estado=ESTADO_COMPLETADO
     ).count()
 
     vencidos = Mantenimiento.query.filter(
-        Mantenimiento.estado == 'Pendiente',
+        Mantenimiento.estado == ESTADO_PENDIENTE,
         Mantenimiento.fecha_programada < date.today()
     ).count()
 
@@ -112,7 +118,7 @@ def mantenimientos():
             equipo_id=equipo_id,
             fecha_programada=fecha_convertida,
             descripcion=descripcion,
-            estado='Pendiente'
+            estado=ESTADO_PENDIENTE
         )
 
         db.session.add(mantenimiento)
@@ -143,7 +149,7 @@ def completar_mantenimiento(id):
         flash('El mantenimiento solicitado no existe.', 'error')
         return redirect(url_for('main.mantenimientos'))
 
-    mantenimiento.estado = 'Completado'
+    mantenimiento.estado = ESTADO_COMPLETADO
     db.session.commit()
 
     flash('Mantenimiento marcado como completado.', 'success')
@@ -158,20 +164,20 @@ def seguimiento():
 
     consulta = Mantenimiento.query.join(Equipo)
 
-    if filtro_estado == 'Pendiente':
+    if filtro_estado == ESTADO_PENDIENTE:
         consulta = consulta.filter(
-            Mantenimiento.estado == 'Pendiente',
+            Mantenimiento.estado == ESTADO_PENDIENTE,
             Mantenimiento.fecha_programada >= hoy
         )
 
-    elif filtro_estado == 'Completado':
+    elif filtro_estado == ESTADO_COMPLETADO:
         consulta = consulta.filter(
-            Mantenimiento.estado == 'Completado'
+            Mantenimiento.estado == ESTADO_COMPLETADO
         )
 
     elif filtro_estado == 'Vencido':
         consulta = consulta.filter(
-            Mantenimiento.estado == 'Pendiente',
+            Mantenimiento.estado == ESTADO_PENDIENTE,
             Mantenimiento.fecha_programada < hoy
         )
 
