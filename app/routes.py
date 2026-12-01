@@ -5,7 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from app.models import db, Equipo, Mantenimiento
 
 main = Blueprint('main', __name__)
-
+def obtener_equipos_ordenados():
+    """Obtiene los equipos ordenados por código."""
+    return Equipo.query.order_by(Equipo.codigo).all()
 
 @main.route('/')
 def inicio():
@@ -73,7 +75,7 @@ def equipos():
 
         return redirect(url_for('main.equipos'))
 
-    lista_equipos = Equipo.query.order_by(Equipo.codigo).all()
+    lista_equipos = obtener_equipos_ordenados()
 
     return render_template(
         'equipos.html',
@@ -119,7 +121,7 @@ def mantenimientos():
         flash('Mantenimiento programado correctamente.', 'success')
         return redirect(url_for('main.mantenimientos'))
 
-    lista_equipos = Equipo.query.order_by(Equipo.codigo).all()
+    lista_equipos = obtener_equipos_ordenados()
 
     lista_mantenimientos = Mantenimiento.query.order_by(
         Mantenimiento.fecha_programada
