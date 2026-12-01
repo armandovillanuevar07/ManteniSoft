@@ -269,7 +269,7 @@ def test_programar_mantenimiento_equipo_id_no_numerico(client):
     }, follow_redirects=True)
 
     assert respuesta.status_code == 200
-    assert 'Todos los campos son obligatorios.'.encode('utf-8') in respuesta.data      
+    assert 'Todos los campos son obligatorios.'.encode('utf-8') in respuesta.data
 
 def test_programar_mantenimiento_equipo_inexistente(client):
     respuesta = client.post('/mantenimientos', data={

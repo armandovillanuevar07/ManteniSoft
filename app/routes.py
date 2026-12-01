@@ -11,9 +11,12 @@ from app.models import (
 )
 
 main = Blueprint('main', __name__)
+
+
 def obtener_equipos_ordenados():
     """Obtiene los equipos ordenados por código."""
     return Equipo.query.order_by(Equipo.codigo).all()
+
 
 def convertir_fecha(fecha):
     """Convierte una fecha en formato YYYY-MM-DD a date."""
