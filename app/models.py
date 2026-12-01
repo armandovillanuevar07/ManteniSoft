@@ -2,6 +2,8 @@
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
+ESTADO_PENDIENTE = "Pendiente"
+ESTADO_COMPLETADO = "Completado"
 
 
 class Equipo(db.Model):
@@ -35,7 +37,11 @@ class Mantenimiento(db.Model):
     )
     fecha_programada = db.Column(db.Date, nullable=False)
     descripcion = db.Column(db.String(250), nullable=False)
-    estado = db.Column(db.String(20), nullable=False, default="Pendiente")
+    estado = db.Column(
+        db.String(20),
+        nullable=False,
+        default=ESTADO_PENDIENTE
+    )
 
     def __repr__(self):
         return f"<Mantenimiento {self.id}: {self.estado}>"

@@ -2,9 +2,14 @@
 
 ## 1. Objetivo
 
-Documentar ocho casos de prueba representativos del sistema ManteniSoft,
+Documentar catorce casos de prueba representativos del sistema ManteniSoft,
 con el propósito de verificar el funcionamiento del registro de equipos,
-la programación y finalización de mantenimientos, y el módulo de seguimiento.
+la programación y finalización de mantenimientos, el módulo de seguimiento
+y la configuración y representación interna de sus componentes.
+
+Los casos incluyen pruebas de caja negra y caja blanca para evaluar tanto
+el comportamiento observable como determinados elementos internos
+de la aplicación.
 
 ## 2. Entorno de pruebas
 
@@ -19,7 +24,63 @@ la programación y finalización de mantenimientos, y el módulo de seguimiento.
 Cada prueba utiliza una base de datos independiente en memoria, preparada
 mediante las fixtures `app` y `client`.
 
-## 3. Casos de prueba
+## 3. Plan formal de pruebas
+
+### 3.1 Objetivo del plan
+
+Establecer las actividades y criterios necesarios para verificar la calidad funcional y técnica de ManteniSoft, mediante pruebas de caja negra y caja blanca, así como pruebas automatizadas que permitan detectar errores y comprobar el comportamiento esperado de la aplicación.
+
+### 3.2 Alcance
+
+Las pruebas comprenden las siguientes funcionalidades y componentes:
+
+- Registro y validación de equipos.
+- Programación de mantenimientos.
+- Finalización de mantenimientos.
+- Consulta y filtrado de mantenimientos.
+- Selección de configuraciones de desarrollo, pruebas y producción.
+- Representación interna de los modelos Equipo y Mantenimiento.
+
+No se incluyen pruebas de rendimiento, seguridad avanzada, concurrencia ni despliegue en producción.
+
+### 3.3 Estrategia de pruebas
+
+Se aplican dos técnicas principales:
+
+**Pruebas de caja negra:** verifican el comportamiento observable de la aplicación mediante solicitudes HTTP GET y POST, sin depender de la implementación interna. Se utilizan para comprobar registros, validaciones, programación, finalización y seguimiento de mantenimientos.
+
+**Pruebas de caja blanca:** verifican elementos internos específicos del código, como la selección de configuraciones de la aplicación y los métodos de representación de los modelos.
+
+### 3.4 Herramientas utilizadas
+
+- Python 3.14.10: lenguaje de programación.
+- Flask: framework de desarrollo web.
+- pytest: ejecución y organización de pruebas automatizadas.
+- Flask test_client: simulación de solicitudes HTTP.
+- SQLite en memoria: almacenamiento aislado para las pruebas.
+- pytest-cov: medición de cobertura de código.
+- GitHub Actions: ejecución automatizada de pruebas en el flujo de integración continua.
+
+### 3.5 Criterios de aceptación
+
+Se consideran satisfactorias las pruebas cuando:
+
+- Las operaciones válidas producen las respuestas esperadas.
+- Los datos obligatorios y formatos inválidos son rechazados correctamente.
+- Los códigos duplicados y las referencias a equipos inexistentes son controlados.
+- Los mantenimientos se muestran de acuerdo con su estado y fecha programada.
+- Las configuraciones de pruebas y producción presentan los valores esperados.
+- Los métodos de representación generan las cadenas definidas para cada modelo.
+- Todas las pruebas automatizadas ejecutadas finalizan correctamente.
+- La cobertura de sentencias cumple el umbral configurado del 100 %.
+
+### 3.6 Condiciones de ejecución
+
+Las pruebas se ejecutan en un entorno aislado mediante una base de datos SQLite en memoria. Cada caso utiliza las fixtures de preparación y limpieza definidas en `tests/test_app.py`, evitando que los datos de una prueba afecten a otra.
+
+Los resultados se verifican mediante aserciones automatizadas. La ejecución completa también genera un informe de cobertura para identificar las sentencias del código que fueron ejecutadas durante las pruebas.
+
+## 4. Casos de prueba
 
 ### CP-01: Registro correcto de un equipo
 
@@ -188,23 +249,95 @@ mediante las fixtures `app` y `client`.
   los dos registros vencidos y la ausencia de los otros dos.
 - Estado: APROBADO.
 
-## 4. Resumen de resultados
+### CP-09: Verificar configuración del entorno de pruebas
+
+- **Tipo:** Caja blanca.
+- **Prueba automatizada:** `test_configuracion_testing`.
+- **Descripción:** Verificar que la aplicación seleccione correctamente la configuración de pruebas cuando la variable `FLASK_ENVIRONMENT` tiene el valor `testing`.
+- **Entrada:** Variable de entorno `FLASK_ENVIRONMENT=testing`.
+- **Resultado esperado:** La propiedad interna `app.config['TESTING']` debe ser `True`.
+- **Resultado obtenido:** La prueba verificó que `TESTING` es `True`.
+- **Estado:** Aprobado.
+
+### CP-10: Verificar configuración del entorno de producción
+
+- **Tipo:** Caja blanca.
+- **Prueba automatizada:** `test_configuracion_produccion`.
+- **Descripción:** Comprobar que la aplicación cargue la configuración de producción.
+- **Entrada:** Variable de entorno `FLASK_ENVIRONMENT=production`.
+- **Resultado esperado:** `DEBUG` debe ser `False` y `TESTING` debe ser `False`.
+- **Resultado obtenido:** La prueba verificó ambas propiedades.
+- **Estado:** Aprobado.
+
+### CP-11: Verificar representación del modelo Equipo
+
+- **Tipo:** Caja blanca.
+- **Prueba automatizada:** `test_representacion_equipo`.
+- **Descripción:** Comprobar directamente el método `__repr__()` del modelo Equipo.
+- **Entrada:** Equipo con código `EQ-TEST` y nombre `Bomba de prueba`.
+- **Resultado esperado:** `<Equipo EQ-TEST: Bomba de prueba>`.
+- **Resultado obtenido:** La representación generada coincidió con el resultado esperado.
+- **Estado:** Aprobado.
+
+### CP-12: Verificar representación del modelo Mantenimiento
+
+- **Tipo:** Caja blanca.
+- **Prueba automatizada:** `test_representacion_mantenimiento`.
+- **Descripción:** Comprobar directamente el método `__repr__()` del modelo Mantenimiento.
+- **Entrada:** Mantenimiento con identificador `1` y estado `Pendiente`.
+- **Resultado esperado:** `<Mantenimiento 1: Pendiente>`.
+- **Resultado obtenido:** La representación generada coincidió con el resultado esperado.
+- **Estado:** Aprobado.
+
+### CP-13: Programación con descripción compuesta por espacios
+
+- **Tipo:** Caja negra.
+- **Prueba automatizada:** `test_programar_mantenimiento_descripcion_solo_espacios`.
+- **Descripción:** Verificar que el sistema rechace una descripción que contiene únicamente espacios en blanco.
+- **Datos de entrada:**
+  - Equipo: identificador 1.
+  - Fecha programada: 2026-12-15.
+  - Descripción: cinco espacios en blanco.
+- **Resultado esperado:** Mostrar el mensaje "Todos los campos son obligatorios." y no registrar el mantenimiento.
+- **Resultado obtenido:** La prueba automatizada fue aprobada y verificó el mensaje de validación.
+- **Estado:** APROBADO.
+
+### CP-14: Programación con identificador de equipo no numérico
+
+- **Tipo:** Caja negra.
+- **Prueba automatizada:** `test_programar_mantenimiento_equipo_id_no_numerico`.
+- **Descripción:** Comprobar que el sistema rechace un identificador de equipo que no pueda convertirse a entero.
+- **Datos de entrada:**
+  - Equipo: ABC.
+  - Fecha programada: 2026-12-15.
+  - Descripción: Inspección preventiva.
+- **Resultado esperado:** Mostrar el mensaje "Todos los campos son obligatorios." y no registrar el mantenimiento.
+- **Resultado obtenido:** La prueba automatizada fue aprobada y verificó el mensaje de validación.
+- **Estado:** APROBADO.
+
+## 5. Resumen de resultados
 
 | Indicador | Resultado |
 |---|---:|
-| Casos documentados | 8 |
-| Casos aprobados | 8 |
+| Casos documentados | 14 |
+| Casos de caja negra | 10 |
+| Casos de caja blanca | 4 |
+| Casos aprobados | 14 |
 | Casos fallidos | 0 |
-| Porcentaje de aprobación | 100 % |
+| Porcentaje de aprobación documentado | 100 % |
+| Pruebas automatizadas existentes | 25 |
+| Pruebas aprobadas en la última ejecución registrada | 25 |
+| Cobertura de sentencias | 100 % (131/131) |
 
-Los ocho casos documentados corresponden a funciones automatizadas
-existentes en `tests/test_app.py`.
+Los catorce casos documentados corresponden a pruebas automatizadas existentes
+en `tests/test_app.py`. Los diez primeros evalúan el comportamiento observable
+del sistema mediante solicitudes HTTP. Los cuatro restantes verifican
+elementos internos de configuración y representación de los modelos.
 
-En la última ejecución completa reportada del proyecto se obtuvieron
-23 pruebas aprobadas, con 131 de 131 sentencias cubiertas (100 % de
-cobertura de sentencias).
+En la última ejecución completa reportada se obtuvieron 25 pruebas aprobadas,
+con 131 de 131 sentencias cubiertas (100 % de cobertura de sentencias).
 
-## 5. Observaciones
+## 6. Observaciones
 
 - Las pruebas utilizan una base de datos SQLite en memoria para evitar
   modificar los datos de desarrollo.
@@ -214,9 +347,10 @@ cobertura de sentencias).
 - Los resultados documentados corresponden a las aserciones implementadas
   en las pruebas automatizadas.
 
-## 6. Análisis de resultados y recomendaciones de mejora
-### Análisis de los ocho casos de prueba
-Los ocho casos de prueba documentados obtuvieron resultados satisfactorios. Estos forman parte de un conjunto de 23 pruebas automatizadas, todas aprobadas en la última ejecución registrada. Asimismo, el proyecto alcanzó una cobertura del 100 % de sentencias, equivalente a 131 de 131 sentencias ejecutadas.
+## 7. Análisis de resultados y recomendaciones de mejora
+### Análisis de los catorce casos de prueba
+Los catorce casos de prueba documentados obtuvieron resultados satisfactorios. Estos forman parte de un conjunto de 25 pruebas automatizadas, todas aprobadas en la última ejecución registrada. Asimismo, el proyecto alcanzó una cobertura del 100 % de sentencias, equivalente a 131 de 131 sentencias ejecutadas.
+Los casos CP-01 a CP-08, CP-13 y CP-14 corresponden a pruebas de caja negra, mientras que CP-09 a CP-12 corresponden a pruebas de caja blanca. Estas últimas permiten verificar aspectos internos de la configuración y representación de los modelos.
 
 - CP-01: Se verificó el registro correcto de un equipo con todos los datos obligatorios.
 - CP-02: Se comprobó que el sistema muestra un mensaje de validación cuando existen campos vacíos.
@@ -226,6 +360,12 @@ Los ocho casos de prueba documentados obtuvieron resultados satisfactorios. Esto
 - CP-06: Se comprobó el cambio de estado de un mantenimiento de Pendiente a Completado.
 - CP-07: Se verificó que el módulo de seguimiento muestra todos los mantenimientos registrados.
 - CP-08: Se comprobó que el filtro Vencido muestra únicamente los mantenimientos pendientes con fechas anteriores a la actual.
+- CP-13: Se comprobó que el sistema rechaza una descripción compuesta únicamente por espacios en blanco al programar un mantenimiento.
+- CP-14: Se verificó que el sistema rechaza un identificador de equipo no numérico al programar un mantenimiento.
+- CP-09: Se comprobó que la aplicación selecciona correctamente la configuración del entorno de pruebas.
+- CP-10: Se verificó que la configuración de producción mantiene desactivados los modos DEBUG y TESTING.
+- CP-11: Se comprobó que el método `__repr__()` del modelo Equipo genera la representación esperada.
+- CP-12: Se verificó que el método `__repr__()` del modelo Mantenimiento genera la representación esperada.
 
 Los resultados indican que las funcionalidades evaluadas cumplen con el comportamiento esperado en los escenarios definidos.
 
@@ -239,7 +379,7 @@ Se identificaron cuatro funcionalidades críticas para el funcionamiento del sis
 Estas funcionalidades son esenciales porque permiten mantener un control adecuado de los equipos y sus actividades de mantenimiento.
 
 ### Limitaciones de las pruebas actuales
-Aunque los ocho casos fueron aprobados, las pruebas presentan algunas limitaciones:
+Aunque los catorce casos fueron aprobados, las pruebas presentan algunas limitaciones:
 - No se evalúa la edición o eliminación de equipos y mantenimientos.
 - No se comprueba el comportamiento del sistema ante solicitudes simultáneas.
 - No se realizan pruebas de rendimiento con grandes cantidades de registros.

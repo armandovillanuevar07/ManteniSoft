@@ -249,6 +249,28 @@ def test_programar_mantenimiento_campos_vacios(client):
     assert respuesta.status_code == 200
     assert 'Todos los campos son obligatorios.'.encode('utf-8') in respuesta.data
 
+def test_programar_mantenimiento_descripcion_solo_espacios(client):
+    registrar_equipo(client)
+
+    respuesta = client.post('/mantenimientos', data={
+        'equipo_id': '1',
+        'fecha_programada': '2026-12-15',
+        'descripcion': '     '
+    }, follow_redirects=True)
+
+    assert respuesta.status_code == 200
+    assert 'Todos los campos son obligatorios.'.encode('utf-8') in respuesta.data
+
+def test_programar_mantenimiento_equipo_id_no_numerico(client):
+    respuesta = client.post('/mantenimientos', data={
+        'equipo_id': 'ABC',
+        'fecha_programada': '2026-12-15',
+        'descripcion': 'Inspección preventiva'
+    }, follow_redirects=True)
+
+    assert respuesta.status_code == 200
+    assert 'Todos los campos son obligatorios.'.encode('utf-8') in respuesta.data
+
 def test_programar_mantenimiento_equipo_inexistente(client):
     respuesta = client.post('/mantenimientos', data={
         'equipo_id': '999',
